@@ -15,10 +15,27 @@ const cleanRoutes = new Map([
   ["/sitemap.html", "/sitemap/"],
 ]);
 
+const removedArticlePath = "/blog/e-bike-can-be-motorcycle-colorado-law";
+const removedAssetPrefix = "/assets/colorado-ebike-";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cleanPath = cleanRoutes.get(url.pathname) ?? url.pathname;
+
+    if (
+      cleanPath === removedArticlePath ||
+      cleanPath.startsWith(`${removedArticlePath}/`) ||
+      cleanPath.startsWith(removedAssetPrefix)
+    ) {
+      return new Response(null, {
+        status: 410,
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      });
+    }
 
     if (url.hostname === "www.coffeecupai.com" || cleanPath !== url.pathname) {
       url.protocol = "https:";
