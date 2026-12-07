@@ -17,6 +17,7 @@ const cleanRoutes = new Map([
 
 const removedArticlePath = "/blog/e-bike-can-be-motorcycle-colorado-law";
 const removedAssetPrefix = "/assets/colorado-ebike-";
+const explicitlyIndexableArticlePath = "/blog/fed-asked-5248-small-businesses-about-ai/";
 
 export default {
   async fetch(request, env) {
@@ -44,6 +45,21 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+
+    if (cleanPath === explicitlyIndexableArticlePath && response.status === 200) {
+      const headers = new Headers(response.headers);
+      headers.set(
+        "X-Robots-Tag",
+        "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      );
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+
+    return response;
   },
 };
